@@ -8,7 +8,7 @@
 | :--- | :--- |
 | 기능 | 회원·JWT · 지갑 · 인벤토리 · 거래소(등록·검색·취소) · 구매(동시성·멱등성) · 원장 대사 · 주간 거래왕 랭킹 |
 | 기술 | Java 21 · Spring Boot 3.5 · Spring Data JPA(Hibernate) · Flyway · MySQL 8 · Redis(ZSET·분산 락) · Spring Security + JWT · Swagger(springdoc) |
-| 테스트 | **33개 전부 통과** (H2 + 내장 Redis). 매물 1개에 100명 동시 구매 → 성공 1명, 락 전략 2가지 모두 |
+| 테스트 | **33개 전부 통과** — H2 + 내장 Redis(로컬), 진짜 MySQL 8.4 + Redis 7.4(GitHub Actions). 매물 1개에 100명 동시 구매 → 성공 1명, 락 전략 2가지 모두 |
 | 실행 | MySQL·Redis 설치 없이 IntelliJ ▶ 한 번 (H2 + 내장 Redis + 데모 데이터) |
 
 ---
@@ -165,7 +165,7 @@ portfolio-reference/
 | `JwtProviderTest` (5) · `RankingSeasonTest` (3) | 토큰 위조·만료 · ISO 주차 경계 |
 
 - 모든 통합 테스트 끝에 `assertLedgerIsConsistent()` → 원장 대사가 깨지면 실패.
-- **진짜 MySQL 8.4 + Redis 7.4** 로 같은 테스트를 돌리는 잡이 GitHub Actions에 있습니다 (`TEST_PROFILE=ci`). 이 PC에는 Docker가 없어서 로컬에서는 돌려 보지 못했고, 결과는 저장소의 Actions 탭에서 확인합니다.
+- **진짜 MySQL 8.4 + Redis 7.4** 로도 같은 33개를 돌린다: GitHub Actions의 `테스트 (MySQL 8.4 + Redis 7.4)` 잡 (`TEST_PROFILE=ci`). 첫 실행에서 H2 · MySQL · Docker 빌드 3개 잡 모두 통과. (이 PC에는 Docker가 없어 로컬에서는 H2로만 돌림)
 
 ---
 

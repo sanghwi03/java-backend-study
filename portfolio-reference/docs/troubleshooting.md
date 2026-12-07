@@ -55,7 +55,16 @@
 
 ---
 
+### 8. GitHub Actions 경고: Node.js 20 지원 종료 · setup-java v4 지원 종료
+
+- **증상**: 첫 CI는 통과했지만 경고 5개. "Node.js 20 is deprecated ... actions/checkout@v4, actions/setup-java@v4 ...", "setup-java v4 is deprecated".
+- **해결**: 각 액션의 릴리스 노트를 확인하고 최신 메이저로 올림 — `checkout@v7`, `setup-java@v6`, `upload-artifact@v7`, `wrapper-validation@v5`.
+- **함정**: `gradle/actions` 는 v6부터 캐시 기능이 별도 상용 약관(비공개 컴포넌트)으로 바뀌어 "올리면 약관에 동의한 것"이 된다. 그래서 `setup-gradle` 대신 `setup-java` 의 내장 Gradle 캐시(`cache: gradle`)를 쓰고, wrapper 검증만 MIT 라이선스인 v5로 둠.
+- **배운 점**: 버전을 올리기 전에 릴리스 노트(특히 Breaking Changes · 라이선스)를 먼저 읽는다.
+
+---
+
 ### 아직 확인하지 못한 것
 
-- **MySQL 8.4 + Redis 7.4 에서의 테스트**: 이 PC에 Docker가 없어 로컬에서는 H2로만 돌렸다. GitHub Actions의 `테스트 (MySQL 8.4 + Redis 7.4)` 잡 결과를 확인해야 한다.
+- **MySQL에서의 테스트는 로컬에서 재현해 보지 않음**: 이 PC에 Docker가 없다. GitHub Actions의 `테스트 (MySQL 8.4 + Redis 7.4)` 잡에서는 통과.
 - **k6 부하 테스트**: 미측정 ([loadtest.md](loadtest.md))
