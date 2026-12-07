@@ -1,0 +1,23 @@
+package io.github.sanghwi03.itemexchange.auth.api.dto;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
+public record SignupRequest(
+        @NotBlank(message = "이메일을 입력해 주세요.")
+        @Email(message = "이메일 형식이 아닙니다.")
+        @Size(max = 100)
+        String email,
+
+        @NotBlank(message = "비밀번호를 입력해 주세요.")
+        @Size(min = 8, max = 64, message = "비밀번호는 8~64자입니다.")
+        String password,
+
+        @NotBlank(message = "닉네임을 입력해 주세요.")
+        @Size(min = 2, max = 12, message = "닉네임은 2~12자입니다.")
+        @Pattern(regexp = "^[가-힣a-zA-Z0-9_]+$", message = "닉네임은 한글/영문/숫자/_ 만 쓸 수 있습니다.")
+        String nickname
+) {
+}

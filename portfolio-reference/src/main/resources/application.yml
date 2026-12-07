@@ -1,0 +1,63 @@
+# 기본 설정 = 운영(Docker / AWS) 기준. 비밀값은 전부 환경 변수로 받는다. (코드에 비밀번호·키를 넣지 않음)
+spring:
+  application:
+    name: item-exchange
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/item_exchange?serverTimezone=Asia/Seoul&characterEncoding=UTF-8}
+    username: ${DB_USERNAME:item_exchange}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+  jpa:
+    open-in-view: false          # 트랜잭션 밖(뷰 렌더링)에서 지연 로딩 금지 → 커넥션을 오래 잡지 않음
+    hibernate:
+      ddl-auto: validate          # 스키마는 Flyway가 만들고, JPA는 엔티티와 맞는지 검사만
+    properties:
+      hibernate:
+        default_batch_fetch_size: 100
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+
+server:
+  shutdown: graceful
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+  default-produces-media-type: application/json
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:}                     # Base64 인코딩된 256bit 이상 키
+    allow-ephemeral-secret: ${JWT_ALLOW_EPHEMERAL_SECRET:false}
+    issuer: item-exchange
+    access-token-validity: 30m
+    refresh-token-validity: 14d
+  lock:
+    listing-strategy: ${LISTING_LOCK_STRATEGY:PESSIMISTIC}   # PESSIMISTIC | REDIS
+    wait-time: 3s
+    lease-time: 5s
+  ranking:
+    top-max-size: 100
+    key-ttl: 30d
+    rebuild-cron: "0 */10 * * * *"            # 10분마다 DB 원장 기준으로 Redis 랭킹 재구축
+  signup:
+    starter-items:                             # 신규 가입 시 지급하는 아이템
+      - name: 포션
+        quantity: 10
+      - name: 가죽 방패
+        quantity: 2
+      - name: 롱소드
+        quantity: 1

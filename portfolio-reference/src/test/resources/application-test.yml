@@ -1,0 +1,20 @@
+# 테스트 프로필: H2(MySQL 호환 모드) + jedis-mock(내장 Redis). Docker·MySQL·Redis 설치 없이 실행된다.
+spring:
+  datasource:
+    url: jdbc:h2:mem:item_exchange_test;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;LOCK_TIMEOUT=10000;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    hikari:
+      maximum-pool-size: 20
+  # spring.data.redis.host/port 는 IntegrationTestSupport가 내장 Redis를 띄운 뒤 채운다.
+
+app:
+  jwt:
+    allow-ephemeral-secret: true
+  ranking:
+    rebuild-cron: "-"        # 테스트 중에는 스케줄 재구축을 끈다 (직접 호출해서 검증)
+
+logging:
+  level:
+    io.github.sanghwi03.itemexchange: INFO
+    org.hibernate.SQL: WARN

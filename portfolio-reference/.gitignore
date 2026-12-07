@@ -1,0 +1,5 @@
+# 루트 .gitignore의 *.jar 규칙에서 Gradle Wrapper jar만 다시 포함
+!gradle/wrapper/gradle-wrapper.jar
+
+build/
+.gradle/

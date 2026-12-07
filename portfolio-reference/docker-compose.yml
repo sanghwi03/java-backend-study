@@ -1,0 +1,54 @@
+# 운영과 같은 구성(MySQL 8.4 + Redis 7.4 + 서버)을 내 PC에서 띄운다.
+#   1) .env.example 을 복사해 .env 를 만들고 값을 채운다 (.env 는 git에 올라가지 않음)
+#   2) docker compose up -d --build
+#   3) http://localhost:8080/swagger-ui.html
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: item_exchange
+      MYSQL_USER: ${DB_USERNAME:?DB_USERNAME을 .env에 넣어 주세요}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD를 .env에 넣어 주세요}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD를 .env에 넣어 주세요}
+      TZ: Asia/Seoul
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    ports:
+      - "127.0.0.1:3306:3306"        # 내 PC에서만 접속 (IntelliJ DB 도구 등)
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7.4-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/item_exchange?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET을 .env에 넣어 주세요}
+      LISTING_LOCK_STRATEGY: ${LISTING_LOCK_STRATEGY:-PESSIMISTIC}
+    ports:
+      - "8080:8080"
+
+volumes:
+  mysql-data:
