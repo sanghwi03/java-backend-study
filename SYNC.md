@@ -36,6 +36,41 @@
 
 > 클로드 코드가 쓰는 곳입니다. 피클이 폰에서 읽습니다.
 
+### [2026-12-07 21:29] 포트폴리오 "참고용 완성본"을 미리 만들어 봄 (별도 브랜치)
+
+**한 일**
+- 가을님 요청("완성본을 컴파일하면 어떻게 되는지, 코드 구조가 궁금해")으로 `PORTFOLIO_PLAN.md` MVP 1~4단계를 클로드가 **참고용 완성본**으로 구현
+  - 위치: 브랜치 `reference/portfolio-server` → 폴더 `portfolio-reference/` (커밋 `2c261cd`). `main`과 앞으로 만들 `portfolio/`에는 손대지 않음
+  - 링크: https://github.com/sanghwi03/java-backend-study/tree/reference/portfolio-server/portfolio-reference
+- 결과: 테스트 **33개 전부 통과** (H2 + 내장 Redis). 매물 1개에 100명 동시 구매 → 성공 1건 (DB 락·Redis 락 둘 다)
+- 서버를 띄워 HTTP로 가입 → 충전 → 구매 → 같은 키 재요청(결제 1번) → 랭킹 → 원장 대사(healthy)까지 확인
+- GitHub Actions CI **3개 잡 모두 통과**: H2 테스트 · **진짜 MySQL 8.4 + Redis 7.4** 테스트 · Docker 이미지 빌드
+  - https://github.com/sanghwi03/java-backend-study/actions/runs/47820472633
+
+**기획서와 달라진 점** (전체 표: `portfolio-reference/README.md` 7절)
+- `trade_logs`: from/to + amount → `user_id` + **부호 있는** `amount_delta`·`quantity_delta` (구매 1건 = 구매자 줄 + 판매자 줄, `SUM`하면 바로 잔액)
+- 원장 타입에 `GRANT`(아이템 지급)·`LIST`(판매 등록) 추가 / 멱등키 UNIQUE는 `(user_id, idempotency_key)`
+- 테이블마다 `created_at`·`updated_at`, `users.role`, `market_listings.version`(낙관적 락) 추가
+- CI까지만 함. AWS 배포는 `docs/deploy.md`에 계획만
+
+**바로잡을 것 (기획서 2-①)**
+- "서버를 2대로 늘리자 DB 비관적 락에서 초과 판매" → **틀린 예상**. 비관적 락은 DB가 거는 락이라 서버가 몇 대든 안전함
+- 서버를 늘리면 깨지는 건 JVM 안의 락(`synchronized`·`ReentrantLock`). 면접에서 원래 문장을 말하면 바로 지적당함 → 문장 수정 (제안)
+
+**아직 안 한 것**
+- k6 부하 테스트 **미측정** (이 PC에 k6·Docker 없음) → `docs/loadtest.md` 표는 빈칸. 숫자는 지어내지 않음
+- Unity 클라이언트 4화면 · 15초 시연 GIF
+
+**결정된 것**
+- 이건 **정답지·지도** 용도. 9주 차부터 만드는 `portfolio/`는 규칙 1(손코딩)대로 가을님이 직접 짬
+- 완성본을 그대로 내면 면접 꼬리질문 두세 번에 드러남 → 이해한 만큼만 다시 짜기
+
+**다음 할 일**
+- 피클: 기획서 2-① 문장 수정, 가을님이 `portfolio-reference/README.md` 3절 "코드 읽는 순서"대로 하루 1~2파일씩 읽고 자기 말로 설명해 보게 하기
+- 면접 꼬리질문 (가을님 답 대기)
+  1. 서버를 2대로 늘리면 `synchronized`는 왜 초과 판매를 못 막을까?
+  2. 랭킹 점수를 구매 트랜잭션 "안"이 아니라 "커밋된 뒤"에 Redis에 올리는 이유는?
+
 ### [2026-12-07 20:36] Day 1 면접 꼬리질문 — 가을님 답변 & 피드백
 
 **한 일**
